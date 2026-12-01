@@ -82,6 +82,21 @@ kubectl port-forward svc/inventory-service 8001:80
 kubectl port-forward svc/notification-service 8002:80
 ```
 
+### What the cluster looks like in Docker Desktop
+
+With **Settings → Kubernetes → Enable Kubernetes** (kind mode), Docker Desktop runs each Kubernetes *node* as a container:
+
+![Docker Desktop containers for a 4-node kind cluster](docs/docker-desktop-kind-nodes.png)
+
+| Container | What it is |
+|---|---|
+| `desktop-control-plane` | The "brain": API server (the `…:6443` port `kubectl` talks to), scheduler, etcd |
+| `desktop-worker`, `-worker2`, `-worker3` | Worker nodes; your pods (order-service, redis, …) run *inside* these |
+| `kind-registry-mirror` | Lets the cluster pull images you built locally with `docker build` |
+| `kind-cloud-provider` | Gives `LoadBalancer` Services an external IP on your machine |
+
+So it's containers all the way down: your app containers run inside node containers. You won't see `order-service` in this list. Look for it with `kubectl get pods -o wide`, which also shows which worker node each pod landed on.
+
 Docker Desktop's Kubernetes (kubeadm or kind mode) sees locally built images directly. Standalone kind: `kind load docker-image shop/order-service:1.1 ...`; minikube: `minikube image load ...`.
 
 Ship a code change: bump the tag in `docker-compose.yml` + `k8s/*-service.yaml`, `docker compose build`, `kubectl apply -f k8s/` → rolling update.
