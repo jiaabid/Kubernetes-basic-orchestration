@@ -1,0 +1,29 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+
+  order-service:
+    build: ./order-service
+    image: shop/order-service:1.1
+    environment: { REDIS_URL: redis://redis:6379/0 }
+    ports: ["8000:8000"]
+    depends_on: { redis: { condition: service_healthy } }
+
+  inventory-service:
+    build: ./inventory-service
+    image: shop/inventory-service:1.1
+    environment: { REDIS_URL: redis://redis:6379/0 }
+    ports: ["8001:8000"]
+    depends_on: { redis: { condition: service_healthy } }
+
+  notification-service:
+    build: ./notification-service
+    image: shop/notification-service:1.1
+    environment: { REDIS_URL: redis://redis:6379/0 }
+    ports: ["8002:8000"]
+    depends_on: { redis: { condition: service_healthy } }
