@@ -1,4 +1,4 @@
-# shop-orders
+# Orders-Flow
 
 A tiny "place an order" feature split into three FastAPI services that talk to each other only through **Redis Streams**.
 
